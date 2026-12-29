@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>전국 초등학교 지도</title>
+<meta name="claude:search" content="전국 초등학교 6,286곳의 위치를 시도교육청, 교육지원청, 시군구 순서로 나눠 보는 지도. 지역을 눌러 들어가고, 학교 이름이나 주소로 검색하고, 원하는 학교를 중심으로 거리 동심원을 그릴 수 있다. Korea elementary school map by education office.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15181c);--ink:light-dark(#16191d,#f1f3f5);--sub:light-dark(#555c64,#a9b1ba);--line:light-dark(#d9dde1,#343a41);
+--sea:light-dark(#dfe7ec,#0e1114);--land:light-dark(#f3f4f4,#1f2429);--edge:light-dark(#c6ccd1,#3a4149);--nb:light-dark(#6d747c,#858e97);
+--c0:light-dark(#08775f,#3ecfa9);--c1:light-dark(#c2410c,#ff9a62);--c2:light-dark(#3148c4,#9aaeff);--c3:light-dark(#a01c68,#f58cc4);--c4:light-dark(#765a00,#e6c34a);--c5:light-dark(#0a6a8c,#6cc7ea);
+--f0:light-dark(#c9ebe0,#163f37);--f1:light-dark(#ffdcc6,#4c2a19);--f2:light-dark(#d6ddfb,#262f5c);--f3:light-dark(#f8d5e7,#4a1f38);--f4:light-dark(#f4e6ae,#41371a);--f5:light-dark(#c8e6f2,#163a49)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.g0{--c:var(--c0);--f:var(--f0)}.g1{--c:var(--c1);--f:var(--f1)}.g2{--c:var(--c2);--f:var(--f2)}.g3{--c:var(--c3);--f:var(--f3)}.g4{--c:var(--c4);--f:var(--f4)}.g5{--c:var(--c5);--f:var(--f5)}
+</style></head><body>
+<style>
+.app{display:grid;grid-template-columns:minmax(0,1fr) 350px;grid-template-rows:auto minmax(0,1fr);height:100vh;height:100dvh}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px 20px;border-bottom:1px solid var(--line)}
+h1{font-size:25px;line-height:1.2;margin:0;font-weight:700}
+.path,.tabs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.path button,.path select,.tabs button{min-height:44px;padding:0 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);font-weight:500}
+.path select{font-size:16px;max-width:190px}
+.tabs button[class]{color:var(--c);border-color:var(--c)}
+.path [aria-pressed=true],.tabs [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs button[class][aria-pressed=true]{background:var(--c);color:var(--bg);border-color:var(--c)}
+.map{position:relative;overflow:hidden;background:var(--sea)}
+#map{display:block;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#map.drag{cursor:grabbing}
+.zoom{position:absolute;right:14px;top:14px;display:grid;gap:6px}
+.zoom button{width:44px;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:22px;line-height:1}
+#rings{position:absolute;left:14px;top:14px;display:flex;align-items:center;max-width:calc(100% - 86px);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding-left:12px;font-size:14px}
+#rings span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:8px}
+#rings select,#rings button{flex:none;height:44px;border:0;border-left:1px solid var(--line);background:none;padding:0 8px;font-size:16px}#rings option{background:var(--bg)}
+#card{position:absolute;left:14px;bottom:14px;max-width:min(370px,calc(100% - 28px));background:var(--bg);border:2px solid var(--c);border-radius:10px;padding:12px 16px}
+#card b{display:block;font-size:20px;line-height:1.3;padding-right:36px}#card p{margin:3px 0;font-size:15px}
+#card .x{position:absolute;right:2px;top:2px;width:44px;height:44px;border:0;background:none;font-size:22px}
+#card .r{min-height:44px;margin-top:6px;padding:0 14px;border:0;border-radius:8px;background:var(--c);color:var(--bg);font-weight:500}
+#wait{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:20px;background:var(--sea);font-size:18px}
+</style>
+<div class="app">
+<header><h1>전국 초등학교 지도</h1>
+<div class="path"><button id="all" aria-pressed="true">전국</button><select id="sel1" aria-label="시도교육청 선택"></select><select id="sel2" aria-label="교육지원청 선택"></select></div>
+<div class="tabs" id="tabs" role="group" aria-label="구 선택"></div></header>
+<div class="map"><canvas id="map" role="img" aria-label="초등학교 위치 지도. 같은 내용을 목록에서도 고를 수 있습니다."></canvas>
+<div id="rings" hidden><span id="rname"></span><select id="step" aria-label="동심원 간격"><option value="1000">1km</option><option value="2000">2km</option><option value="3000">3km</option><option value="5000">5km</option></select><button id="roff">지우기</button></div>
+<div class="zoom"><button id="zin" aria-label="확대">+</button><button id="zout" aria-label="축소">−</button></div>
+<div id="card" hidden></div><div id="wait" role="status">지도를 불러오는 중입니다</div></div>
+<style>
+aside{overflow-y:auto;border-left:1px solid var(--line);padding:14px 20px 24px}
+#q{width:100%;height:44px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:0 12px}
+aside h2{font-size:18px;margin:18px 0 6px;color:var(--c,var(--ink))}.hint{font-size:14px;color:var(--sub);margin:10px 0 0}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(134px,1fr));gap:0 8px}
+.list button,.rows button{text-align:left;min-height:44px;padding:4px 8px;border:0;border-radius:6px;background:none;width:100%}
+.list button:not([aria-current]):hover,.rows button:not([aria-current]):hover{background:var(--f,var(--land))}
+.list [aria-current],.rows [aria-current]{background:var(--c);color:var(--bg);font-weight:700}
+.rows button{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:0 10px;align-items:center;border-bottom:1px solid var(--line);border-radius:0}
+.rows i{width:14px;height:14px;border-radius:50%;background:var(--c)}.rows small{grid-column:2/-1;color:inherit;opacity:.75;font-size:13px}
+.src{font-size:13px;color:var(--sub);border-top:1px solid var(--line);margin-top:24px;padding-top:12px}.src a{color:inherit}
+@media(max-width:800px){.app{display:block;height:auto}.map{height:58vh;height:58dvh}header{padding:10px 16px}h1{font-size:23px;width:100%}.path{width:100%;flex-wrap:nowrap}.path select{flex:1;padding:0 6px}.path button{padding:0 10px;white-space:nowrap}.tabs{gap:5px}.tabs button{padding:0 9px;font-size:14px}aside{border:0;padding:16px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<aside><input id="q" type="search" placeholder="전국 학교 이름, 주소 검색" aria-label="전국 학교 검색"><p class="hint" id="hint"></p><div id="lists"></div>
+<p class="src">학교 위치: 한국교육시설안전원 <a href="https://www.data.go.kr/data/15021148/standard.do">전국초중등학교위치표준데이터</a> (2026-10-01 기준, GitHub 사본 <a href="https://github.com/PoeticEcho/schoolmap">schoolmap</a>과 <a href="https://github.com/sangmok12/GRFever">GRFever</a>를 대조)<br>경계: 통계청 SGIS 행정동 경계를 가공한 <a href="https://github.com/vuski/admdongkor">vuski/admdongkor</a> (2026-10-01 기준, CC BY 4.0), 화면용으로 단순화<br>관할: 2026년 12월 현재 교육지원청 기준</p></aside>
+</div>
+<script>{
+const $=i=>document.getElementById(i),cv=$('map'),cx=cv.getContext('2d');
+const esc=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),num=n=>n.toLocaleString('ko-KR');
+const RAD=Math.PI/180,COS=Math.cos(36.3*RAD),ER=6378137;
+const X=lo=>ER*lo*RAD*COS,Y=la=>-ER*Math.log(Math.tan(Math.PI/4+la*RAD/2))*COS;
+const store={get(){try{return JSON.parse(localStorage.getItem('rings'))}catch{return null}},set(v){try{localStorage.setItem('rings',JSON.stringify(v))}catch{}}};
+const SHORT={'서울특별시':'서울','부산광역시':'부산','대구광역시':'대구','인천광역시':'인천','대전광역시':'대전','울산광역시':'울산','세종특별자치시':'세종','전남광주통합특별시':'전남광주','강원특별자치도':'강원','경기도':'경기','충청북도':'충북','충청남도':'충남','전북특별자치도':'전북','경상북도':'경북','경상남도':'경남','제주특별자치도':'제주'};
+let W=0,H=0,k=1,tx=0,ty=0,minK=1e-4,touched=false;
+let S1=-1,O=-1,tab=-1,sel=-1,ctr=-1,step=2000,off=0; // S1 시도, O 교육지원청, tab 시군구
+let M,SC,SI,OF,SG,DO,P={},col={};
+
+// 경계 파일을 읽어 도형별 Path2D와 범위를 만듦
+function shapes(T){
+  const {scale:s,translate:t}=T.transform,arcs=T.arcs.map(a=>{let x=0,y=0;return a.map(p=>{x+=p[0];y+=p[1];return[X(x*s[0]+t[0]),Y(y*s[1]+t[1])]})});
+  const mk=ps=>{const p=new Path2D(),b=[1e9,1e9,-1e9,-1e9];
+    for(const poly of ps)for(const ring of poly){let f=1;for(const i of ring){const a=i<0?arcs[~i]:arcs[i],n=a.length;
+      for(let j=0;j<n;j++){const q=i<0?a[n-1-j]:a[j];if(f){p.moveTo(q[0],q[1]);f=0}else if(j)p.lineTo(q[0],q[1]);
+        if(q[0]<b[0])b[0]=q[0];if(q[1]<b[1])b[1]=q[1];if(q[0]>b[2])b[2]=q[0];if(q[1]>b[3])b[3]=q[1]}}p.closePath()}
+    return{p,b}};
+  P.sido=T.sido.map(mk);P.office=T.office.map(mk);P.sgg=T.sgg.map(mk);P.dong=T.dong.map(d=>({g:d[0],a:d[1]}));P.mk=mk}
+const dongs=o=>{const gs=OF[o].gs;return P.dong.map((d,i)=>{if(!gs.includes(d.g))return null;if(!d.p)Object.assign(d,P.mk(d.a));return[d,i]}).filter(Boolean)};
+let dl=[];
+
+function setup(D){
+  M=D;
+  SI=D.sido.map(([n,l],i)=>({n,s:SHORT[n]||n,x:X(l[0]),y:Y(l[1]),c:D.cs[i],os:[],pts:[]}));
+  SG=D.sgg.map(([n,o,l,code])=>({n,o,x:X(l[0]),y:Y(l[1]),code,pts:[]}));
+  OF=D.office.map(([n,s,l,gs],i)=>{const city=[...new Set(gs.map(g=>D.sgg[g][0].replace(/^(.+?시).+구$/,'$1')))];
+    const o={full:s>=0&&D.sido[s][0].startsWith('세종')?'세종특별자치시교육청':n+'교육지원청',n:city.length>1?n:city[0],s,x:X(l[0]),y:Y(l[1]),gs,c:D.co[i],multi:gs.length>1,code:D.sgg[gs[0]][3],pts:[]};SI[s].os.push(i);return o});
+  DO=D.dong.map(([n,l])=>({n,x:X(l[0]),y:Y(l[1])}));
+  SC.forEach((s,i)=>{const g=SG[s.g];g.pts.push(i);OF[g.o].pts.push(i);SI[OF[g.o].s].pts.push(i);s.o=g.o;s.s=OF[g.o].s;
+    s.key=(s.n+' '+SI[s.s].n+' '+s.a+' '+s.d+' '+OF[g.o].full).replace(/\s/g,'')});
+  for(const s of SI)s.os.sort((a,b)=>OF[a].n.localeCompare(OF[b].n,'ko'));
+}
+const gname=g=>SG[g].n.replace(/^(.+?시)(.+구)$/,(m,a,b)=>OF[SG[g].o].gs.every(h=>SG[h].n.startsWith(a))?b:a+' '+b);
+const lname=i=>SC[i].n.replace(/초등학교(?=.)/,'초 ').replace('초등학교','초');
+const oname=o=>OF[o].n,ringOn=()=>ctr>=0&&(O>=0||S1>=0&&SC[ctr].s===S1);
+
+// 멀리 떨어진 섬 때문에 화면이 지나치게 작아지지 않도록 바깥 학교를 일부 제외하고 맞춤
+function fit(){
+  const ids=O>=0?(tab>=0?SG[tab].pts:OF[O].pts):S1>=0?SI[S1].pts:SC.map((_,i)=>i);
+  const xs=ids.map(i=>SC[i].x).sort((a,b)=>a-b),ys=ids.map(i=>SC[i].y).sort((a,b)=>a-b),n=ids.length;
+  const bx=q=>{const a=Math.floor(n*q),z=n-1-a;return[xs[a],ys[a],xs[z],ys[z]]},area=b=>(b[2]-b[0]+500)*(b[3]-b[1]+500);
+  let b=bx(0);if(n>12&&S1>=0)for(const q of[.02,.04])if(area(bx(q))<area(b)*.35){b=bx(q);break}
+  const m=Math.max(0,1500-(b[2]-b[0]))/2,mm=Math.max(0,1500-(b[3]-b[1]))/2;b=[b[0]-m,b[1]-mm,b[2]+m,b[3]+mm];
+  const p=Math.min(O>=0?64:S1>=0?70:30,W*.13);
+  k=Math.min((W-2*p)/(b[2]-b[0]),(H-2*p)/(b[3]-b[1]));tx=W/2-k*(b[0]+b[2])/2;ty=H/2-k*(b[1]+b[3])/2;
+  off=ids.filter(i=>{const x=SC[i].x*k+tx,y=SC[i].y*k+ty;return x<0||y<0||x>W||y>H}).length;
+  minK=Math.min(W,H)/1.1e6;touched=false}
+
+const probe=document.createElement('i');probe.hidden=true;document.body.append(probe);
+function colors(){for(const v of['bg','ink','sub','sea','land','edge','nb','c0','c1','c2','c3','c4','c5','f0','f1','f2','f3','f4','f5']){probe.style.color=`var(--${v})`;col[v]=getComputedStyle(probe).color}}
+let raf=0;const draw=()=>{if(!raf&&M)raf=requestAnimationFrame(paint)};
+function paint(){
+  raf=0;const dpr=Math.min(devicePixelRatio||1,2.5),w=Math.round(W*dpr),h=Math.round(H*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  const base=()=>cx.setTransform(k*dpr,0,0,k*dpr,tx*dpr,ty*dpr),flat=()=>cx.setTransform(dpr,0,0,dpr,0,0);
+  const v=[-tx/k,-ty/k,(W-tx)/k,(H-ty)/k],see=b=>b[0]<v[2]&&b[2]>v[0]&&b[1]<v[3]&&b[3]>v[1];
+  const area=(o,f,s,l)=>{if(!see(o.b))return;if(f){cx.fillStyle=f;cx.fill(o.p,'evenodd')}if(s){cx.strokeStyle=s;cx.lineWidth=l/k;cx.stroke(o.p)}};
+  flat();cx.fillStyle=col.sea;cx.fillRect(0,0,W,H);base();cx.lineJoin='round';
+  const L=O>=0?2:S1>=0?1:0;
+  if(L===0)P.sido.forEach((o,i)=>area(o,col['f'+SI[i].c],col.bg,1.5));
+  else{P.sido.forEach(o=>area(o,col.land,null));P.office.forEach(o=>area(o,null,col.edge,.8));P.sido.forEach(o=>area(o,null,col.nb,1.4))}
+  if(L===1)SI[S1].os.forEach(o=>area(P.office[o],col['f'+OF[o].c],col.bg,1.5));
+  if(L===1)area(P.sido[S1],null,col.ink,1.8);
+  if(L===2){const gs=OF[O].gs;gs.forEach((g,i)=>area(P.sgg[g],col['f'+i%6],null));if(k>.012)dl.forEach(([d])=>area(d,null,col.bg,1));gs.forEach((g,i)=>area(P.sgg[g],null,col['c'+i%6],2.4))}
+  flat();
+  const used=[],hit=r=>used.some(u=>r[0]<u[2]&&r[2]>u[0]&&r[1]<u[3]&&r[3]>u[1]),at=(x,y)=>[x*k+tx,y*k+ty];
+  cx.textAlign='center';cx.textBaseline='middle';
+  const FF=getComputedStyle(document.body).fontFamily,text=(t,x,y,f,c,halo,hw)=>{cx.font=f+' '+FF;if(halo){cx.strokeStyle=halo;cx.lineWidth=hw;cx.strokeText(t,x,y)}cx.fillStyle=c;cx.fillText(t,x,y)};
+  const plain=(o,t,f,h,c,halo,hw,dy=[0])=>{const[x,y]=at(o.x,o.y);cx.font=f+' '+FF;const w=cx.measureText(t).width+6;
+    for(const d of dy){const r=[x-w/2,y+d-h/2,x+w/2,y+d+h/2];if(r[0]<2||r[2]>W-2||r[1]<2||r[3]>H-2||hit(r))continue;used.push(r);return()=>text(t,x,y+d,f,c,halo,hw)}return null};
+  const later=[],add=f=>f&&later.push(f),dot=(x,y,r,c)=>{cx.beginPath();cx.arc(x,y,r,0,7);cx.fillStyle=c;cx.fill()};
+  const inside=(x,y,m=16)=>x>-m&&y>-m&&x<W+m&&y<H+m;
+  // 동심원
+  if(ringOn()){const s=SC[ctr],[x,y]=at(s.x,s.y),f=COS/Math.cos(s.la*RAD)*k,n=Math.min(25,Math.max(3,Math.ceil(Math.max(...OF[s.o].pts.map(i=>dist(s,SC[i])))/step)));
+    cx.setLineDash([6,4]);cx.strokeStyle=col.ink;cx.lineWidth=1.3;cx.globalAlpha=.75;for(let i=1;i<=n;i++){cx.beginPath();cx.arc(x,y,i*step*f,0,7);cx.stroke()}cx.setLineDash([]);cx.globalAlpha=1;
+    if(L===2)OF[O].pts.forEach(i=>{const[a,b]=at(SC[i].x,SC[i].y);used.push([a-5,b-5,a+5,b+5])});
+    for(let i=1;i<=n;i++){const t=i*step/1000+'km',w=t.length*8+8;for(const a of[-60,-45,-75,-30,-90,-15,0,15,30,-105,-120,45,60,-140,180,90,120,150]){const q=i*step*f,u=x+q*Math.cos(a*RAD),z=y+q*Math.sin(a*RAD),r=[u-w/2,z-10,u+w/2,z+10];
+      if(r[0]<4||r[2]>W-64||r[1]<64||r[3]>H-4||hit(r))continue;used.push(r);add(()=>{cx.fillStyle=col.ink;cx.fillRect(r[0],r[1],w,20);text(t,u,z+1,'700 13px',col.bg)});break}}}
+  if(L===0){SC.forEach(s=>{const x=s.x*k+tx,y=s.y*k+ty;if(inside(x,y)){cx.fillStyle=col['c'+SI[s.s].c];const z=k>.002?3:1.7;cx.fillRect(x-z/2,y-z/2,z,z)}});
+    [...SI].sort((a,b)=>a.pts.length>b.pts.length?-1:1).forEach(o=>add(plain(o,`${o.s} ${num(o.pts.length)}`,'700 '+(W<500?15:18)+'px',22,col['c'+o.c],col['f'+o.c],5,[0,-20,20,-34,34])))}
+  if(L===1){SI[S1].pts.forEach(i=>{const s=SC[i],x=s.x*k+tx,y=s.y*k+ty;if(inside(x,y))dot(x,y,k>.006?3:2.2,col['c'+OF[s.o].c])});
+    SI[S1].os.forEach(i=>{const o=OF[i];add(plain(o,`${oname(i)} ${o.pts.length}`,'700 '+(W<500?14:16)+'px',20,col['c'+o.c],col['f'+o.c],5,[0,-18,18,-32,32]))});
+    SI.forEach((o,i)=>{if(i!==S1)add(plain(o,o.s,'500 14px',20,col.nb,col.land,4))})}
+  if(L===2){
+    SC.forEach(s=>{if(s.o!==O){const x=s.x*k+tx,y=s.y*k+ty;if(inside(x,y))dot(x,y,2.5,col.nb)}});
+    const ids=OF[O].pts,gi=g=>OF[O].gs.indexOf(g)%6,R=k>.045?6:4.5,pt={};
+    ids.forEach(i=>{const p=pt[i]=at(SC[i].x,SC[i].y);used.push([p[0]-R,p[1]-R,p[0]+R,p[1]+R])});
+    if(OF[O].multi&&k<.06)OF[O].gs.forEach((g,i)=>{const p=plain(SG[g],gname(g),'700 '+(W<500?18:23)+'px',28,col['c'+i%6],col['f'+i%6],5,[0,-24,24]);p&&p()});
+    const ord=ids.slice().sort((a,b)=>(b===sel)-(a===sel)||(b===ctr)-(a===ctr)||(SC[b].g===tab)-(SC[a].g===tab));
+    const labs=[];
+    for(const i of ord){const[x,y]=pt[i];if(!inside(x,y))continue;const on=i===sel,fs=on?16:13,t=lname(i);cx.font=`${on?700:500} ${fs}px ${FF}`;const w=cx.measureText(t).width+4,h=fs+3,o=R+2;let q=null;
+      for(const[a,b]of[[0,-o-h/2],[0,o+h/2],[o+w/2,0],[-o-w/2,0],[o+w/2-3,-h*.7],[-o-w/2+3,-h*.7],[o+w/2-3,h*.7],[-o-w/2+3,h*.7]]){const r=[x+a-w/2,y+b-h/2,x+a+w/2,y+b+h/2];if(r[0]<0||r[2]>W||r[1]<0||r[3]>H||hit(r))continue;used.push(r);q=[x+a,y+b];break}
+      if(on&&!q)q=[x,y-o-h/2];if(q)labs.push([t,q,on,gi(SC[i].g)])}
+    if(k>.025)dl.forEach(([d,i])=>{if(see(d.b))add(plain(DO[i],DO[i].n,'400 13px',17,col.sub,col['f'+gi(d.g)],3))});
+    P.office.forEach((o,i)=>{if(i!==O&&see(o.b))add(plain(OF[i],oname(i),'500 14px',20,col.nb,col.land,4))});
+    later.splice(0).forEach(f=>f());
+    ids.forEach(i=>{const[x,y]=pt[i];if(!inside(x,y))return;const on=i===sel,c=col['c'+gi(SC[i].g)];dot(x,y,(on?R+4:R)+1.4,col.bg);dot(x,y,on?R+4:R,on?col.ink:c)});
+    labs.reverse().forEach(([t,q,on,g])=>text(t,q[0],q[1],on?'700 16px':'500 13px',col.ink,on?col.bg:col['f'+g],on?5:3.5))}
+  if(ringOn()){const[x,y]=at(SC[ctr].x,SC[ctr].y);dot(x,y,10,col.bg);dot(x,y,8.5,col.ink);dot(x,y,3,col.bg)}
+  later.forEach(f=>f());
+}
+const dist=(a,b)=>{const p=(b.la-a.la)*RAD/2,q=(b.lo-a.lo)*RAD/2,h=Math.sin(p)**2+Math.cos(a.la*RAD)*Math.cos(b.la*RAD)*Math.sin(q)**2;return 12742017.6*Math.asin(Math.sqrt(h))};
+
+// 화면 단계 이동. 주소 뒤 해시에도 남겨 그 지역 링크를 바로 보낼 수 있게 함
+let lastHash=null;
+function go(s,o=-1,t=-1,i=-1,keep){
+  S1=s;O=o;tab=t;sel=i;dl=o>=0?dongs(o):[];$('q').value='';fit();
+  if(i>=0){const n=SC[i];k=Math.max(k,.07);tx=W/2-k*n.x;ty=H*.42-k*n.y;touched=true}
+  chrome();draw();
+  const h=i>=0?SC[i].id:t>=0?'g'+SG[t].code:o>=0?'o'+OF[o].code:s>=0?'s'+OF[SI[s].os[0]].code.slice(0,2):'';
+  if(!keep&&h!==lastHash){lastHash=h;location.hash=h||'all'}}
+function route(){
+  const h=location.hash.slice(1);if(h===lastHash||(h==='all'&&lastHash===''))return;lastHash=h==='all'?'':h;
+  if(/^[A-Z]/.test(h)){const i=SC.findIndex(s=>s.id===h);if(i>=0)return go(SC[i].s,SC[i].o,-1,i,1)}
+  if(h[0]==='g'){const g=SG.findIndex(x=>x.code===h.slice(1));if(g>=0)return go(OF[SG[g].o].s,SG[g].o,g,-1,1)}
+  if(h[0]==='o'){const o=OF.findIndex(x=>x.code===h.slice(1));if(o>=0)return go(OF[o].s,o,-1,-1,1)}
+  if(h[0]==='s'){const s=SI.findIndex(x=>OF[x.os[0]].code.slice(0,2)===h.slice(1));if(s>=0)return go(s,-1,-1,-1,1)}
+  go(-1,-1,-1,-1,1)}
+function chrome(){
+  $('all').setAttribute('aria-pressed',S1<0);
+  $('sel1').innerHTML='<option value="-1">시도 선택</option>'+SI.map((s,i)=>`<option value="${i}"${i===S1?' selected':''}>${esc(s.n)}</option>`).join('');
+  $('sel2').disabled=S1<0;$('sel2').innerHTML=`<option value="-1">${S1<0?'교육지원청':'교육지원청 전체'}</option>`+(S1<0?'':SI[S1].os.map(i=>`<option value="${i}"${i===O?' selected':''}>${esc(OF[i].full)}</option>`).join(''));
+  const m=O>=0&&OF[O].multi;$('tabs').hidden=!m;
+  $('tabs').innerHTML=m?`<button data-g="-1" aria-pressed="${tab<0}">전체 ${OF[O].pts.length}</button>`+OF[O].gs.map((g,i)=>`<button class="g${i%6}" data-g="${g}" aria-pressed="${g===tab}">${esc(gname(g))} ${SG[g].pts.length}</button>`).join(''):'';
+  card();rings();list()}
+function rings(){$('rings').hidden=!ringOn();if(ctr>=0){$('rname').textContent=lname(ctr)+' 중심 동심원';$('step').value=step}}
+function card(){const c=$('card');c.hidden=sel<0;if(sel<0)return;const s=SC[sel];c.className='g'+OF[s.o].gs.indexOf(s.g)%6;
+  c.innerHTML=`<b>${esc(s.n)}</b><p>${esc(SI[s.s].n)} ${esc(s.a)}</p><p>${esc(OF[s.o].full)}${s.d?', '+esc(s.d):''}</p>${ctr>=0&&ctr!==sel?`<p>${esc(SC[ctr].n)}에서 직선거리 ${(dist(SC[ctr],s)/1000).toFixed(1)}km</p>`:''}<button class="r">${ctr===sel?'동심원 지우기':'이 학교 중심으로 동심원 그리기'}</button><button class="x" aria-label="닫기">×</button>`}
+function setCtr(i){ctr=i;store.set(i<0?null:{id:SC[i].id,step});rings();card();draw()}
+function list(){
+  const q=$('q').value.trim().split(/\s+/).filter(Boolean),box=$('lists'),hint=$('hint');
+  if(q.length){const r=[];let n=0;const nm=q.join('');SC.forEach((s,i)=>{if(q.every(t=>s.key.includes(t))){n++;r.push([s.n.includes(nm)?s.n.startsWith(nm)?0:1:2,i])}});
+    r.sort((a,b)=>a[0]-b[0]||(SC[b[1]].o===O)-(SC[a[1]].o===O));
+    hint.textContent=n?`검색 결과 ${num(n)}곳${n>60?', 그중 60곳을 보여 줍니다. 지역 이름을 함께 적으면 좁혀집니다.':''}`:'찾는 학교가 없습니다. 학교 이름의 일부나 시군구 이름으로 검색해 보세요.';
+    box.innerHTML=`<div class="rows">${r.slice(0,60).map(([,i])=>`<button class="g${SI[SC[i].s].c}" data-s="${i}"><i></i><span>${esc(SC[i].n)}</span><small>${esc(SI[SC[i].s].s)} ${esc(SC[i].a)}</small></button>`).join('')}</div>`;return}
+  const cur=j=>j===sel?' aria-current="true"':'';
+  if(S1<0){hint.textContent=`전국 ${num(SC.length)}곳입니다. 지도나 목록에서 시도를 고르세요.`;
+    box.innerHTML=`<div class="rows">${SI.map((s,i)=>`<button class="g${s.c}" data-p="${i}"><i></i><span>${esc(s.n)}</span><span>${num(s.pts.length)}</span></button>`).join('')}</div>`}
+  else if(O<0){hint.textContent=`${SI[S1].n} ${num(SI[S1].pts.length)}곳, 교육지원청 ${SI[S1].os.length}개입니다.`+far();if(OF[SI[S1].os[0]].full.startsWith('세종'))hint.textContent=`세종은 교육지원청 없이 교육청이 바로 맡습니다. ${SI[S1].pts.length}곳입니다.`;
+    box.innerHTML=`<div class="rows">${SI[S1].os.map(i=>{const o=OF[i];return`<button class="g${o.c}" data-o="${i}"><i></i><span>${esc(o.full)}</span><span>${o.pts.length}</span>${o.multi?`<small>${esc(o.gs.map(gname).join(', '))}</small>`:''}</button>`}).join('')}</div>`}
+  else{hint.textContent='이름이 안 보이는 점은 확대하면 나타납니다. 회색 지역을 누르면 그곳으로 이동합니다.'+far();
+    box.innerHTML=OF[O].gs.map((g,i)=>tab>=0&&tab!==g?'':`<section class="g${i%6}"><h2>${esc(gname(g))} ${SG[g].pts.length}곳</h2><div class="list">${SG[g].pts.map(j=>`<button data-s="${j}"${cur(j)}>${esc(lname(j))}</button>`).join('')}</div></section>`).join('')}}
+const far=()=>off?` 멀리 떨어진 ${off}곳은 화면 밖에 있어, 축소하거나 목록에서 누르면 보입니다.`:'';
+function pick(i){sel=i;card();draw();const h=i>=0?SC[i].id:tab>=0?'g'+SG[tab].code:'o'+OF[O].code;if(h!==lastHash){lastHash=h;location.hash=h}
+  for(const b of $('lists').querySelectorAll('[data-s]'))+b.dataset.s===i?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current')}
+function tap(x,y){
+  if(O>=0){let b=-1,d=196;for(const i of OF[O].pts){const q=(SC[i].x*k+tx-x)**2+(SC[i].y*k+ty-y)**2;if(q<d){d=q;b=i}}if(b>=0)return pick(b)}
+  const px=(x-tx)/k,py=(y-ty)/k;cx.setTransform(1,0,0,1,0,0);
+  const f=a=>a.findIndex(o=>px>=o.b[0]&&px<=o.b[2]&&py>=o.b[1]&&py<=o.b[3]&&cx.isPointInPath(o.p,px,py,'evenodd'));
+  if(S1<0){const s=f(P.sido);if(s>=0)enter(s);return}
+  const o=f(P.office);if(o<0||o===O){if(O>=0)pick(-1);return}
+  if(O<0&&OF[o].s!==S1)enter(OF[o].s);else go(OF[o].s,o)}
+const enter=s=>SI[s].os.length===1?go(s,SI[s].os[0]):go(s);
+function zoom(f,x=W/2,y=H/2){const n=Math.min(.6,Math.max(minK,k*f));f=n/k;tx=x-(x-tx)*f;ty=y-(y-ty)*f;k=n;touched=true;draw()}
+const up=()=>{if(innerWidth<=800)cv.parentNode.scrollIntoView({block:'start'})};
+$('all').onclick=()=>go(-1);$('sel1').onchange=e=>+e.target.value<0?go(-1):enter(+e.target.value);$('sel2').onchange=e=>go(S1,+e.target.value);
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(S1,O,+b.dataset.g)};
+$('lists').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.p)enter(+d.p);else if(d.o)go(S1,+d.o);else{const i=+d.s,s=SC[i];go(s.s,s.o,s.o===O&&tab===s.g?tab:-1,i)}up()};
+$('card').onclick=e=>{const b=e.target.closest('button');if(!b)return;b.className==='x'?pick(-1):setCtr(ctr===sel?-1:sel)};
+$('q').oninput=list;$('zin').onclick=()=>zoom(1.6);$('zout').onclick=()=>zoom(1/1.6);
+$('step').onchange=e=>{step=+e.target.value;setCtr(ctr)};$('roff').onclick=()=>setCtr(-1);
+cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();zoom(Math.exp(-e.deltaY*(e.deltaMode?.05:.0018)),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+const ps=new Map();let moved=0;
+cv.onpointerdown=e=>{if(!ps.size)moved=0;cv.setPointerCapture(e.pointerId);ps.set(e.pointerId,[e.clientX,e.clientY]);cv.classList.add('drag')};
+cv.onpointermove=e=>{const o=ps.get(e.pointerId);if(!o)return;const n=[e.clientX,e.clientY];
+  if(ps.size===1){tx+=n[0]-o[0];ty+=n[1]-o[1];moved+=Math.hypot(n[0]-o[0],n[1]-o[1]);if(moved>5)touched=true;draw()}
+  else{const z=[...ps].find(p=>p[0]!==e.pointerId)[1],r=cv.getBoundingClientRect(),d=p=>Math.hypot(p[0]-z[0],p[1]-z[1]);moved=99;zoom(d(n)/Math.max(1,d(o)),(n[0]+z[0])/2-r.left,(n[1]+z[1])/2-r.top)}
+  ps.set(e.pointerId,n)};
+cv.onpointerup=cv.onpointercancel=e=>{ps.delete(e.pointerId);if(!ps.size){cv.classList.remove('drag');if(moved<6&&e.type==='pointerup'&&M){const r=cv.getBoundingClientRect();tap(e.clientX-r.left,e.clientY-r.top)}}};
+const retint=()=>{colors();draw()};matchMedia('(prefers-color-scheme: dark)').addEventListener('change',retint);
+const mo=new MutationObserver(retint);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const size=()=>{const w=cv.parentNode.clientWidth,h=cv.parentNode.clientHeight;if(!w||!h||(w===W&&h===H))return;if(touched){tx+=(w-W)/2;ty+=(h-H)/2}W=w;H=h;if(M&&!touched)fit();draw()};
+const get=f=>fetch(f).then(r=>{if(!r.ok)throw Error(f);return r.json()});
+Promise.all(['meta.json','schools.json','map.json'].map(get)).then(([d,s,m])=>{
+  SC=s.map(([id,n,g,d,lo,la,a])=>({id,n,g,d,lo,la,a,x:X(lo),y:Y(la)}));shapes(m);colors();setup(d);
+  const r=store.get();if(r){ctr=SC.findIndex(s=>s.id===r.id);step=+r.step||2000}
+  size();$('wait').hidden=true;route();if(S1<0&&O<0)go(-1,-1,-1,-1,1);
+  const ro=new ResizeObserver(size);ro.observe(cv.parentNode);addEventListener('hashchange',route);document.fonts?.ready.then(draw)
+}).catch(e=>{$('wait').textContent='지도 자료를 불러오지 못했습니다. 새로고침해 주세요.';console.error(e)});
+}</script></body></html>
